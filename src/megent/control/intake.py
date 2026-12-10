@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from megent.chat_items import user_item
-from megent.control.conversations import with_conversation
+from megent.control.conversations import copied_to_task, with_conversation
 from megent.db import now_iso, transaction
 from megent.drawers import resolve_task_drawer
 from megent.harness.turns import current_controls, current_mode, task_groups
@@ -348,7 +348,9 @@ class Intake:
             return HandleResult(True, None, False)
         _unlink_all(msg.files)
         log_event(log, "intake.routed", channel=msg.channel, kind=routed.kind, op_id=op_id, files=len(names))
-        if self._push is not None:
+        async def push_said() -> None:
+            if self._push is None:
+                return
             try:
                 owner = None
                 if routed.kind == "copyme":
@@ -358,7 +360,12 @@ class Intake:
                 await self._push("chat.appended", {"item": item})
             except Exception as e:
                 log_event(log, "intake.push_failed", op_id=op_id, error_type=type(e).__name__)
+        # 带时间的话可能只是一件普通的事：那件事会自己记下、推送这句话，这里等看完再推，免得主聊天出现两遍
+        if routed.kind != "schedule_maybe":
+            await push_said()
         await router.run_op(op_id)
+        if routed.kind == "schedule_maybe" and not copied_to_task(self._conn, entry_id):
+            await push_said()
         if routed.kind == "schedule_maybe":
             tid, = self._conn.execute("SELECT task_id FROM inbound_seen WHERE channel=? AND external_id=?",
                                       (msg.channel, msg.external_id)).fetchone()

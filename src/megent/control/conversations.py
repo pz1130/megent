@@ -24,8 +24,18 @@ CONVERSATION_SCHEDULE_STATUSES = ("active", "paused", "deleted", "finished")
 # 它说的：没有任务编号（或编号不是任务），也不是定时任务、也不是"复制我"（cm_…）
 NOT_A_TASK = "(task_id IS NULL OR task_id NOT IN (SELECT id FROM tasks))"
 GENERAL_OUTGOING = f"{NOT_A_TASK} AND schedule_id IS NULL AND (task_id IS NULL OR task_id NOT LIKE 'cm_%')"
-# 你说的：entries e JOIN sessions s LEFT JOIN tasks t ON t.session_id = s.id；不在任何任务或"复制我"会话里
-GENERAL_ENTRY = "t.id IS NULL AND s.kind NOT IN ('task', 'copy_me')"
+# 带时间的话先记进 review 会话（看是不是定时任务）；不是定时任务时交给一件事，那件事自己又记了一遍
+# （新事、接着做的事记成条目，正在做的事进收件箱）。这时 review 里那条不再单独显示，不然主聊天里出现两遍。
+COPIED_TO_TASK = (
+    "EXISTS (SELECT 1 FROM routed_ops ro"
+    " JOIN route_log r ON r.channel = ro.channel AND r.external_id = ro.external_id"
+    " LEFT JOIN route_inputs i ON i.route_id = r.id"
+    " WHERE ro.entry_id = e.id"
+    " AND (r.inbox_id IS NOT NULL OR json_extract(i.data, '$.first_entry') IS NOT NULL))"
+)
+# 你说的：entries e JOIN sessions s LEFT JOIN tasks t ON t.session_id = s.id；不在任何任务或"复制我"会话里，
+# 也不是已经交给某件事、由那件事记下的那条
+GENERAL_ENTRY = f"t.id IS NULL AND s.kind NOT IN ('task', 'copy_me') AND NOT {COPIED_TO_TASK}"
 # 归属行：客户端在综合里说、已经归到一件事（不含任务页面里说的、"新对话"按钮开的）
 ROUTED_LINE = "channel = 'client' AND route NOT IN ('page', 'button') AND task_id IS NOT NULL"
 
@@ -75,6 +85,11 @@ def conversation_of(conn: sqlite3.Connection, task_id: str | None) -> str:
     return _resolve(lookup, task_id, standalone_roots(conn))
 
 
+def copied_to_task(conn: sqlite3.Connection, entry_id: int) -> bool:
+    """这条"你说的"已经交给一件事、由那件事自己记下了（见 COPIED_TO_TASK）。"""
+    return conn.execute(f"SELECT 1 FROM entries e WHERE e.id = ? AND {COPIED_TO_TASK}", (entry_id,)).fetchone() is not None
+
+
 def with_conversation(conn: sqlite3.Connection, item: dict) -> dict:
     """给 ChatItem 补上 conversation 字段。"""
     if item.get("kind") == "routed":
@@ -104,6 +119,8 @@ def routed_item(conn: sqlite3.Connection, route_id: int) -> dict | None:
     if row is None:
         return None
     rid, route, task_id, at, title, origin, first_entry = row
+    if conversation_of(conn, task_id) == "general":
+        return None   # 那件事就在主聊天里，不需要"已归到"这一行（chat.list 也不列）
     return {
         "id": f"route:{rid}",
         "kind": "routed",

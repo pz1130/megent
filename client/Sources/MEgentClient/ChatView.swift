@@ -993,6 +993,13 @@ struct ChatView: View {
         return true
     }
 
+    /// 复制我对话（conversation 是 "copyme:<人格编号>"）里正在复制的人格
+    private var copymePersonaId: String? {
+        guard copyme, let conversation, conversation.hasPrefix("copyme:") else { return nil }
+        let id = String(conversation.dropFirst("copyme:".count))
+        return id.isEmpty ? nil : id
+    }
+
     /// 不在本地先插一条：等控制服务推回来的那条，不然会出现两条
     private func send() {
         guard !inputDisabled, !composerDisabled, model.canSend, !sending, !receivingFiles, hasMessage else { return }
@@ -1011,7 +1018,7 @@ struct ChatView: View {
                 let sent = try await model.store.send(text: text, files: files, taskId: latestTask, replyTo: replyTo,
                                                       newConversation: isNew,
                                                       personaId: isNew ? effectivePersona?.id : nil,
-                                                      copyme: copyme, clientMessageId: id)
+                                                      copymePersona: copymePersonaId, clientMessageId: id)
                 draft = ""
                 attachments = []
                 reply = nil

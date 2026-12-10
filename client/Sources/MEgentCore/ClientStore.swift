@@ -307,7 +307,7 @@ public actor ClientStore {
     }
 
     public func send(text: String, files: [URL] = [], taskId: String? = nil, replyTo: Int? = nil,
-                     newConversation: Bool = false, personaId: String? = nil, copyme: Bool = false,
+                     newConversation: Bool = false, personaId: String? = nil, copymePersona: String? = nil,
                      clientMessageId: String = UUID().uuidString) async throws
         -> (taskId: String?, conversation: String?) {
         var params: [String: JSONValue] = ["text": .string(text), "client_msg_id": .string(clientMessageId),
@@ -316,7 +316,8 @@ public actor ClientStore {
         if let taskId { params["task_id"] = .string(taskId) }
         if let replyTo { params["reply_to"] = .int(Int64(replyTo)) }
         if let personaId { params["persona_id"] = .string(personaId) }
-        if copyme { params["copyme"] = .bool(true) }
+        // 控制服务要的是正在复制的那个人格的编号（字符串），不是开关
+        if let copymePersona { params["copyme"] = .string(copymePersona) }
         let data = try await call("chat.send", params)
         return (data["task_id"]?.stringValue, data["conversation"]?.stringValue)
     }

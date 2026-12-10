@@ -1063,7 +1063,7 @@ struct ChatView: View {
             if copyme {
                 GooThinkingBubble(label: model.t(state == .working ? "chat.working" : "chat.thinking"))
             } else {
-                TaskPendingCard(label: "processing")
+                TaskPendingCard(label: model.t("chat.working"))
             }
             Spacer(minLength: 64)
         }

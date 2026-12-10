@@ -56,7 +56,7 @@ struct TaskProgressView: View {
     private var isTerminal: Bool { Self.terminalStates.contains(task.state) }
     private var shouldCollapse: Bool { isDone && collapseWhenDone }
     private var displayStateText: String {
-        if task.state == "running" { return "processing" }
+        if task.state == "running" { return model.t("chat.working") }
         return task.stateText.isEmpty ? model.t("task.progress.getting_ready") : task.stateText
     }
 
@@ -1037,7 +1037,7 @@ private struct ToolRunningUnderline: View {
 /// before a TaskDetail snapshot arrives, ensuring a seamless transition into TaskProgressView.
 struct TaskPendingCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    var label = "processing"
+    let label: String
 
     var body: some View {
         HStack(spacing: 9) {

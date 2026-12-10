@@ -838,5 +838,18 @@
   "computer.browser_navigate_existing": "当前使用已登录的浏览器窗口。请通过 ComputerAct 在这个窗口的地址栏导航；不会另开浏览器实例。",
   "computer.browser_existing_scope": "浏览器使用“已打开的窗口”模式，只能操作用户为当前任务选择的窗口及其文件面板。通过地址栏导航；需要换窗口时请用户重新选择。下载文件请另存到任务下载目录，或请用户手动发回。",
   "prompt.note.retired": "旧版主提示已经停用，自动换成了程序现在的这份",
-  "computer.browser_window_hidden": "agent 用的浏览器窗口现在不在当前桌面上（可能最小化了、在别的桌面或全屏空间里）。请把它放到当前桌面。"
+  "computer.browser_window_hidden": "agent 用的浏览器窗口现在不在当前桌面上（可能最小化了、在别的桌面或全屏空间里）。请把它放到当前桌面。",
+  "bg.backoff": "这件后台活最近连续出错，约 {minutes} 分钟后再试。",
+  "health.bg_gave_up": "有 {count} 件后台活（{what}）连续出错 5 轮，已停止重试，每天只再试一次。多半是模型服务那边的问题；也可以在“设置 → 模型”里换一个后台用的模型。",
+  "bg.kind_sep": "、",
+  "bg.kind.task_summary": "任务结束摘要",
+  "bg.kind.extract": "整理记忆",
+  "bg.kind.tidy": "定期整理",
+  "bg.kind.task_profile": "任务分析",
+  "bg.kind.route": "判断消息归属",
+  "bg.kind.habit_observe": "观察习惯",
+  "bg.kind.habit_propose": "提议习惯",
+  "bg.kind.copyme": "复制我提问",
+  "bg.kind.schedule": "识别定时任务",
+  "bg.kind.other": "其他后台活"
 }

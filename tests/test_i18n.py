@@ -515,3 +515,5 @@ STAGE4_KEYS += ["computer.browser_existing_scope"]
 
 # 2026-12-02：首页提示按模型出错的种类说人话
 STAGE5_KEYS += ["health.model_unreachable", "health.model_key_rejected", "health.model_rate_limited", "health.model_server_error"]
+# 2026-12-10：后台活连续出错时等一等、停下，首页提示
+STAGE5_KEYS += ["bg.backoff", "health.bg_gave_up", "bg.kind_sep", "bg.kind.task_summary", "bg.kind.extract", "bg.kind.tidy", "bg.kind.task_profile", "bg.kind.route", "bg.kind.habit_observe", "bg.kind.habit_propose", "bg.kind.copyme", "bg.kind.schedule", "bg.kind.other"]

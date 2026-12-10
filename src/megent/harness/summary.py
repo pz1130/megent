@@ -23,7 +23,7 @@ from megent.history.store import EntryKind
 from megent.i18n import command_search, t
 from megent.logs import log_event
 from megent.memory.recall import Scope, drop_from_layer2
-from megent.models.background import BadModelOutput
+from megent.models.background import BadModelOutput, BgBackoff
 from megent.models.gateway import ModelUnavailable
 from megent.personas import DEFAULT_PERSONA
 from megent.prompts.templates import load
@@ -184,6 +184,8 @@ class TaskSummaries:
         except (ModelUnavailable, BadModelOutput) as e:
             if isinstance(e, BadModelOutput):
                 self._retry_at[task_id] = self._clock() + SUMMARY_RETRY_S
+            elif isinstance(e, BgBackoff):      # 这条还要等：先写别的任务的，别让一条卡住后面全部
+                self._retry_at[task_id] = self._clock() + e.wait_s
             log_event(log, "summary.skipped", task_id=task_id, error_type=type(e).__name__,
                       cause=getattr(e, "cause", ""))
             return 0

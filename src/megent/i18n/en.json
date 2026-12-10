@@ -838,5 +838,18 @@
   "computer.browser_navigate_existing": "This task uses an already signed-in browser window. Navigate in its address bar with ComputerAct; no new browser instance will be launched.",
   "computer.browser_existing_scope": "The browser uses an existing signed-in window. Only the window the user selected for this task and its file panels are authorized. Navigate in its address bar; ask the user to select a different window when needed. Save downloads into the task download folder or ask the user to attach them.",
   "prompt.note.retired": "The old built-in main prompt was retired; switched to the current one",
-  "computer.browser_window_hidden": "The agent's browser window is not on the current desktop (minimized, on another desktop or in full screen). Bring it to this desktop."
+  "computer.browser_window_hidden": "The agent's browser window is not on the current desktop (minimized, on another desktop or in full screen). Bring it to this desktop.",
+  "bg.backoff": "This background job kept failing; it will try again in about {minutes} min.",
+  "health.bg_gave_up": "{count} background job(s) ({what}) failed 5 rounds in a row and stopped retrying; each will try once a day. This is usually the model service; you can also pick another background model in Settings → Models.",
+  "bg.kind_sep": ", ",
+  "bg.kind.task_summary": "task summaries",
+  "bg.kind.extract": "memory extraction",
+  "bg.kind.tidy": "periodic tidy-up",
+  "bg.kind.task_profile": "task analysis",
+  "bg.kind.route": "message routing",
+  "bg.kind.habit_observe": "habit watching",
+  "bg.kind.habit_propose": "habit proposals",
+  "bg.kind.copyme": "Copy me questions",
+  "bg.kind.schedule": "schedule detection",
+  "bg.kind.other": "other background jobs"
 }

@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import sqlite3
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -19,6 +20,7 @@ from agentscope.model import FinishedReason
 from megent.prompts import builtin
 from megent.db import now_iso, transaction
 from megent.harness.budget import Budget
+from megent.harness.limits import BG_BACKOFF_S, BG_GAVE_UP_SHOWN_S, BG_GIVE_UP_ROUNDS, BG_GIVE_UP_WAIT_S
 from megent.i18n import fmt_number, t
 from megent.keychain import KeychainLocked
 from megent.models.catalog import Slot, SlotChoice, build_model, load_providers, slot_choice
@@ -40,6 +42,79 @@ class BgResult:
 
 class BadModelOutput(Exception):
     pass
+
+
+class BgBackoff(ModelUnavailable):
+    """这件后台活最近连续出错，还没到再试的时候：这次没调模型。wait_s 是还要等几秒。"""
+
+    def __init__(self, job: str, wait_s: float, rounds: int):
+        super().__init__(cause="backoff", text_key="bg.backoff",
+                         params={"minutes": max(1, round(wait_s / 60))})
+        self.job, self.wait_s, self.rounds = job, wait_s, rounds
+
+
+# 一轮最多几次请求（第一次 + RETRY_DELAYS 次重试）：按请求数折成"出错了几轮"
+CALLS_PER_ROUND = len(RETRY_DELAYS) + 1
+# 你当场点的（设置里的"测一下模型"、考题评测）不限：你改好设置马上要能再试
+_NOT_THROTTLED = ("probe", "bench:")
+# 没真打到模型服务、或是你取消的：不算出错
+_NOT_FAILURES = ("cancelled_before_dispatch", "cancelled_unknown", "crash_before_dispatch", "paused")
+
+
+# 首页提示里写得出名字的后台活（model_calls.job 的前缀）；别的都叫"其他后台活"
+_KINDS = ("task_summary", "extract", "tidy", "task_profile", "route", "habit_observe", "habit_propose", "copyme",
+          "schedule")
+
+
+def _epoch(at: str) -> float:
+    from datetime import datetime
+    return datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp()
+
+
+def failure_streak(conn: sqlite3.Connection, job: str) -> tuple[int, str | None]:
+    """这件后台活上次成功以后连续出错的请求数，和最后一次出错的时刻。"""
+    ph = ",".join("?" * len(_NOT_FAILURES))
+    n, last = conn.execute(
+        f"SELECT COUNT(*), MAX(at) FROM model_calls WHERE job=? AND ok=0 AND COALESCE(cause,'') NOT IN ({ph}) "
+        "AND id > COALESCE((SELECT MAX(id) FROM model_calls WHERE job=? AND ok=1), 0)",
+        (job, *_NOT_FAILURES, job)).fetchone()
+    return n, last
+
+
+def _rounds(n: int) -> int:
+    return -(-n // CALLS_PER_ROUND)
+
+
+def backoff_wait(conn: sqlite3.Connection, job: str, now: float) -> tuple[float, int] | None:
+    """还要等几秒才能再调这件后台活（和它已经出错了几轮）；不用等时 None。"""
+    if job.startswith(_NOT_THROTTLED):
+        return None
+    n, last = failure_streak(conn, job)
+    if not n or last is None:
+        return None
+    rounds = _rounds(n)
+    wait = BG_GIVE_UP_WAIT_S if rounds >= BG_GIVE_UP_ROUNDS else BG_BACKOFF_S[min(rounds, len(BG_BACKOFF_S)) - 1]
+    left = _epoch(last) + wait - now
+    return (left, rounds) if left > 0 else None
+
+
+def gave_up_jobs(conn: sqlite3.Connection, now: float) -> list[str]:
+    """出错满 BG_GIVE_UP_ROUNDS 轮、停下了的后台活（最近 BG_GAVE_UP_SHOWN_S 内还出过错的）。"""
+    since = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(now - BG_GAVE_UP_SHOWN_S))
+    jobs = [r[0] for r in conn.execute(
+        "SELECT DISTINCT job FROM model_calls WHERE ok=0 AND at >= ? ORDER BY job", (since,))]
+    # "task:…" 是干活的模型调用（不走这里，出错时任务自己暂停），不算后台活
+    return [j for j in jobs if not j.startswith((*_NOT_THROTTLED, "task:"))
+            and _rounds(failure_streak(conn, j)[0]) >= BG_GIVE_UP_ROUNDS]
+
+
+def bg_health_problems(conn: sqlite3.Connection, now: float | None = None) -> list[dict]:
+    jobs = gave_up_jobs(conn, time.time() if now is None else now)
+    if not jobs:
+        return []
+    kinds = sorted({k if k in _KINDS else "other" for k in (j.split(":", 1)[0] for j in jobs)})
+    what = t("bg.kind_sep").join(t(f"bg.kind.{k}") for k in kinds)
+    return [{"text_key": "health.bg_gave_up", "params": {"count": len(jobs), "what": what}}]
 
 
 @dataclass(frozen=True)
@@ -105,7 +180,9 @@ def _strip_fences(text: str) -> str:
 
 class BackgroundModel:
     def __init__(self, conn, settings, keychain, redactor: Redactor, model_factory=build_model,
-                 sleep: Callable = asyncio.sleep, *, budget: Budget | None = None) -> None:
+                 sleep: Callable = asyncio.sleep, *, budget: Budget | None = None,
+                 clock: Callable[[], float] = time.time) -> None:
+        self._clock = clock
         self._conn = conn
         self._settings = settings
         self._keychain = keychain
@@ -119,6 +196,9 @@ class BackgroundModel:
                        slot: Slot = Slot.BACKGROUND, *, model_override: dict | None = None,
                        before_call: Callable[[], None] | None = None) -> BgResult:
         self._check_dispatch(before_call)
+        waiting = backoff_wait(self._conn, job, self._clock())
+        if waiting is not None:
+            raise BgBackoff(job, *waiting)
         me = asyncio.current_task()
         if me is not None:
             self._inflight.setdefault(job, set()).add(me)

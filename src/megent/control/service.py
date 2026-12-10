@@ -117,7 +117,7 @@ from megent.memory.relate import Relator
 from megent.memory.sketch import Sketch
 from megent.memory.store import SEARCHABLE, MemoryStore, RecordStatus
 from megent.memory.worker import ExtractionWorker, NotedCommands, RememberTool, Summaries, skip_tasks_before_extraction
-from megent.models.background import BackgroundModel
+from megent.models.background import BackgroundModel, bg_health_problems
 from megent.profile import ProfileService
 from megent.harness.scheduler import LaneScheduler
 from megent.control.runner import TaskRunner
@@ -891,7 +891,8 @@ class ControlService:
                 stop_problem=stop_ctl.health_problem,
                 not_running=lambda: ["feishu"] if keeper.not_running() else [],
                 extra=[mail_sync.health_problems, unclean_health,
-                       conn_installer.health_problems, conn_host.health_problems],
+                       conn_installer.health_problems, conn_host.health_problems,
+                       lambda: bg_health_problems(conn)],
                 settings=settings)
 
             async def resume_closing() -> int:

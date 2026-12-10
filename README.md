@@ -16,6 +16,10 @@ English · [简体中文](README.zh-CN.md)
 
 </div>
 
+<p align="center">
+  <img src="docs/assets/screenshots/chat.webp" width="880" alt="MEgent answering in a conversation with a formatted agenda" />
+</p>
+
 ---
 
 Most AI assistants are generic: you explain yourself again in every chat, and their drafts never sound like you.
@@ -76,6 +80,35 @@ On a dedicated Mac it can see windows, click, type and download through its own 
 with per-window permissions, approval before risky clicks, and instant take-over / hand-back when you touch the mouse.
 
 </td>
+</tr>
+</table>
+
+## Screenshots
+
+<sub>Shown with the Simplified Chinese UI and made-up demo data; switch to English any time in Settings.</sub>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/screenshots/task.webp" alt="A task with its plan, tool steps and a delivered file" /></td>
+<td width="50%"><img src="docs/assets/screenshots/ask.webp" alt="The agent stops to ask a question, with options and a recommendation" /></td>
+</tr>
+<tr>
+<td align="center"><b>Every task, step by step</b><br/><sub>Plan, tool calls, delivered files, one-click undo</sub></td>
+<td align="center"><b>It asks instead of guessing</b><br/><sub>Options with consequences, plus a recommendation based on what you did last time</sub></td>
+</tr>
+<tr>
+<td><img src="docs/assets/screenshots/copyme.webp" alt="Copy me: one question at a time, answers saved as memories" /></td>
+<td><img src="docs/assets/screenshots/schedules.webp" alt="Scheduled tasks and reminders" /></td>
+</tr>
+<tr>
+<td align="center"><b>Copy me</b><br/><sub>One question at a time; your answers become memories</sub></td>
+<td align="center"><b>Scheduled tasks</b><br/><sub>Set in plain words, confirmed by you, with cost estimates</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/assets/screenshots/settings.webp" alt="Model providers shown as boarding-pass cards" /></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><b>Bring any model</b><br/><sub>One model for the work, a cheaper one for background jobs</sub></td>
 </tr>
 </table>
 

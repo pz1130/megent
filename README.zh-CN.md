@@ -16,6 +16,10 @@
 
 </div>
 
+<p align="center">
+  <img src="docs/assets/screenshots/chat.webp" width="880" alt="MEgent 在对话里给出排好版的会议议程" />
+</p>
+
 ---
 
 大多数 AI 助手是通用的：每次聊天都要重新介绍自己，写出来的东西也不像你。
@@ -74,6 +78,35 @@ Mac 上是原生 SwiftUI 客户端（每件事一个对话，macOS 26 上是 Liq
 按窗口授权，危险的点击先问你；你一碰鼠标，它立刻把控制权交还给你。
 
 </td>
+</tr>
+</table>
+
+## 截图
+
+<sub>截图里是虚构的演示数据。</sub>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/screenshots/task.webp" alt="一件事的计划、工具步骤和交付的文件" /></td>
+<td width="50%"><img src="docs/assets/screenshots/ask.webp" alt="它停下来问你，给出选项和建议" /></td>
+</tr>
+<tr>
+<td align="center"><b>每件事都看得见过程</b><br/><sub>计划、工具步骤、交付文件，一键撤回改动</sub></td>
+<td align="center"><b>拿不准就问，不瞎猜</b><br/><sub>每个选项写明后果，还按你上次的做法给出建议</sub></td>
+</tr>
+<tr>
+<td><img src="docs/assets/screenshots/copyme.webp" alt="复制我：一次问一个问题，回答记成记忆" /></td>
+<td><img src="docs/assets/screenshots/schedules.webp" alt="定时任务和提醒" /></td>
+</tr>
+<tr>
+<td align="center"><b>复制我</b><br/><sub>一次问一个问题，你的回答变成它的记忆</sub></td>
+<td align="center"><b>定时任务</b><br/><sub>一句话设好，你确认了才生效，还会估算花费</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/assets/screenshots/settings.webp" alt="登机牌样式的模型供应商卡片" /></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><b>模型随便接</b><br/><sub>干活用一个强模型，后台杂活用一个便宜的</sub></td>
 </tr>
 </table>
 

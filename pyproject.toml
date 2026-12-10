@@ -1,0 +1,50 @@
+[project]
+name = "megent"
+version = "0.1.0"
+description = "MEgent: a personal AI clone that lives on your Mac"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "agentscope[model-gemini]==2.0.11",
+    "extract-msg==0.58.2",
+    "httpx==0.28.1",
+    "jieba==0.42.1",
+    "jsonschema>=4.26.0",
+    "keyring>=25.7.0",
+    "lark-oapi==1.7.5",
+    "openpyxl==3.1.5",
+    "pillow>=11",
+    "psutil>=7.0",
+    "pyobjc-framework-security>=13.0",
+    "pypdf==7.0.0",
+    "python-docx==1.2.0",
+    "pyyaml==6.0.3",
+]
+
+[project.scripts]
+megentctl = "megent.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.17,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore::SyntaxWarning"]
+markers = [
+  "live: needs real API keys / network",
+  "signed: needs the signed client app from Task 31",
+  "live_mail: needs a real mailbox and its app password",
+  "hostsandbox: runs real commands under /usr/bin/sandbox-exec (macOS only)",
+  "computer_live: needs the real desktop, helper app and permissions",
+]
+addopts = "-m 'not live and not signed and not live_mail and not computer_live'"
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.4.1.post1",
+]

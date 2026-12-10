@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+client/.build/
+client/MEgent.app/
+client/MEgentComputer.app/
+*.bundle
+.superpowers/
+.worktrees/
+
+.DS_Store
+.ruff_cache/

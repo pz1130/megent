@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.megent.computer</string>
+  <key>ProgramArguments</key><array>
+    <string>{{COMPUTER_APP}}/Contents/MacOS/MEgentComputer</string>
+    <string>--socket</string><string>{{SOCKET}}</string>
+  </array>
+  <key>LimitLoadToSessionType</key><string>Aqua</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>{{LOGS}}/computer.out.log</string>
+  <key>StandardErrorPath</key><string>{{LOGS}}/computer.err.log</string>
+</dict></plist>

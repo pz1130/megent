@@ -1,0 +1,9 @@
+[
+  {"who": "it", "id": 7, "task_id": "t_1", "kind": "text", "body": {"text": "做好了"}, "text": "做好了", "card": null, "files": [], "created_at": "2026-11-10T06:00:00.000Z", "conversation": "t:t_1"},
+  {"who": "it", "id": 8, "task_id": "t_1", "kind": "card", "body": {"card_id": "c_1"}, "text": "",
+   "card": {"card_id": "c_1", "kind": "test", "task_id": "t_1", "prompt": "测试卡：随便选一个",
+            "options": [{"id": "a", "label": "选项一"}, {"id": "b", "label": "选项二"}], "status": "open", "answered_via": null},
+   "files": [], "created_at": "2026-11-10T06:00:01.000Z", "conversation": "t:t_1"},
+  {"who": "it", "id": 9, "task_id": "t_1", "kind": "file", "body": {"path": "/x/报告.docx", "name": "报告.docx"}, "text": "报告.docx", "card": null, "files": ["报告.docx"], "created_at": "2026-11-10T06:00:02.000Z", "conversation": "t:t_1"},
+  {"who": "you", "id": 3, "task_id": "t_1", "kind": "user", "body": null, "text": "", "card": null, "files": ["合同.pdf"], "created_at": "2026-11-10T05:59:00.000Z", "conversation": "t:t_1"}
+]
